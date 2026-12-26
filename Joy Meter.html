@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Joy Proof</title>
+<meta name="claude:search" content="Joy Meter is a tap-to-reply chat prototype for parents using a kids nutrition product. It shows what a daily serving provides, asks about changes each week and responds. A friendly coloured chat window.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f6ff;--card:#fff;--ink:#202461;--sun:#ffc633;--line:#cfd9f2;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15173a;--card:#20234f;--ink:#eef0ff;--line:#3b3f78;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#15173a;--card:#20234f;--ink:#eef0ff;--line:#3b3f78;color-scheme:dark}
+*{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",sans-serif}
+.app{max-width:520px;height:100%;margin:auto;display:flex;flex-direction:column;padding:10px 12px}
+h1{font:700 1.5rem "Baloo 2",sans-serif;margin:0}
+#chat{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:10px 0}
+.m{max-width:85%;padding:10px 14px;border-radius:16px 16px 16px 4px;background:var(--card);border:2px solid var(--line);white-space:pre-line;align-self:flex-start}
+.me{align-self:flex-end;background:var(--sun);border-color:var(--sun);color:#202461;border-radius:16px 16px 4px 16px}
+button{font:700 .95rem "Nunito Sans",sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:20px;padding:8px 14px;margin:0 6px 6px 0;cursor:pointer}
+#opts button{border-color:var(--sun)}
+:focus-visible{outline:3px solid #c92f6d}
+.demo{border-top:2px dashed var(--line);padding-top:6px;font-size:.82rem}
+.demo button{font-size:.82rem;padding:4px 10px;margin:4px 6px 0 0}
+#home{flex:1;overflow-y:auto;padding:10px 0}
+[hidden]{display:none!important}
+.widget{background:var(--card);border:2px solid var(--line);border-radius:26px;padding:16px;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
+#tog{width:100%;font-size:1.1rem;padding:14px}
+#tog[aria-pressed=true],.tabs [aria-pressed=true]{background:var(--sun);color:#202461;border-color:var(--sun)}
+.widget{max-width:270px;margin:8px auto;background:#0b0f0d;color:#f2fff7;border:1px solid #1f3b2c;border-radius:24px;padding:14px;font-size:.85rem;box-shadow:0 10px 30px #0006}
+.widget .top{display:flex;justify-content:space-between;color:#8fb8a0}
+.widget .row{border-color:#1b2b22;padding:4px 0}.widget .row b{color:#3dff8f}
+.widget #tog{margin:10px 0 4px;padding:9px;font-size:.9rem;background:transparent;color:#3dff8f;border:1.5px solid #3dff8f}
+.widget #tog[aria-pressed=true]{background:#3dff8f;color:#06140c;border-color:#3dff8f}
+.widget p{margin:6px 0 0;color:#8fb8a0}
+.flip{max-width:none;margin:8px auto;perspective:900px}
+.card{display:grid;transform-style:preserve-3d;transition:transform .7s}
+.card>.widget{grid-area:1/1;width:100%;margin:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.card .back{transform:rotateY(180deg)}
+.card.on{transform:rotateY(180deg)}
+.widget .late{color:#ffd166}
+.card>.widget{max-width:none;height:180px;overflow-y:auto;padding:10px 14px;border-radius:18px}
+.card .widget p{margin:3px 0 0}
+.card .widget #tog{margin:12px 0 4px;padding:7px}
+.card .widget .late{font-size:.75rem;line-height:1.2}
+.card .widget .late+#tog{margin-top:6px}
+.widget.back .row{display:inline-flex;flex-direction:column;gap:0;width:33.33%;vertical-align:top;padding:3px 4px 2px 0;line-height:1.2;font-size:.72rem}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+:root,:root[data-theme=light],:root[data-theme=dark],:root:not([data-theme=light]){--bg:#050807;--card:#0f1713;--ink:#eafff2;--sun:#3dff8f;--line:#1f3b2c;color-scheme:dark}
+.me,.tabs [aria-pressed=true]{background:#3dff8f;border-color:#3dff8f;color:#06140c}
+#bar button,#opts button{border-color:#3dff8f;color:#3dff8f}
+:focus-visible{outline-color:#3dff8f}
+#bar #tk:disabled{opacity:.45;cursor:default;border-color:var(--line)}
+h1{color:#3dff8f}
+.about{border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:12px;font-size:.85rem}
+.about ul{margin:6px 0 0;padding-left:18px}
+</style></head><body><div class="app">
+<h1>Joy Meter</h1>
+<div class="tabs"><button id="th">Home widget</button><button id="tc">Chat</button></div>
+<div id="home"></div>
+<div id="chat" aria-live="polite"></div>
+<div id="bar"><button id="tk">✓ Mark taken</button><button id="tot">📊 Total nutrition</button><button id="mp">➕ My products</button></div>
+<div id="opts"></div>
+<div class="demo">Demo only: a real version would send these by WhatsApp or app notification.<br>
+<button id="nd">Next day</button><button id="pm">Simulate 10 PM</button><button id="nw">Next check-in</button><button id="rs">Start over</button></div>
+</div>
+<script>
+const KEY='joychat3',$=i=>document.getElementById(i);
+const P={
+'NutriMix':{kid:'5 g protein, plus 23 vitamins and minerals including calcium and DHA',big:'protein plus vitamins and minerals (see your pack for amounts)',next:'Multivitamin Gummies'},
+'Multivitamin Gummies':{all:'11+ vitamins and minerals, including vitamin C, D3, B12 and zinc',next:'NutriMix'},
+'DHA Brain Gummies':{all:'DHA omega-3 and choline, which support brain health',next:'Multivitamin Gummies'},
+'Calcium Gummies':{all:'calcium and vitamin D3, which support bones',next:'NutriMix'}};
+const ABOUT=`<div class="about"><b>What Joy Meter does</b><ul>
+<li><b>Quick setup:</b> pick an age and one or more products.</li>
+<li><b>Flip widget:</b> tap once to lock in today’s nutrition.</li>
+<li><b>Mark taken:</b> the same tick from Chat, synced with the widget.</li>
+<li><b>Daily nudges:</b> a fresh message about what the serving provides.</li>
+<li><b>10 PM reminder:</b> appears if today isn’t ticked and the app is open.</li>
+<li><b>Weekly check-in:</b> rate changes from 1 to 5 and get a suitable reply.</li>
+<li><b>Total nutrition:</b> see what has added up across ticked days.</li>
+<li><b>My products:</b> add or change products, with a vitamin D3 overlap warning.</li>
+<li><b>Safety:</b> report a worry and get told to stop and see a doctor.</li></ul></div>`;
+let S,tab='chat',flipNow=false;
+function fresh(){tab='chat';S={step:'age',day:1,log:[],hist:{},products:[],ratings:[]};bot('Hi! I’ll help you see what your child’s Little Joys product is doing.\nHow old is your child?')}
+function bot(t){S.log.push([0,t])}
+const NUT={
+'NutriMix':[['Protein',5,'g','helps build muscles'],['Calcium',32,'% of daily need','supports bones'],['Vitamin K1',50,'% of daily need','works with calcium for bones']],
+'Multivitamin Gummies':[['Vitamin D3',600,'IU','helps the body absorb calcium'],['Vitamin B12',1.2,'mcg','supports energy and nerves'],['Vitamin C',null,'','supports immunity'],['Zinc',null,'','supports immunity']],
+'DHA Brain Gummies':[['DHA',15,'mg','supports the brain'],['Choline',null,'','supports brain health']],
+'Calcium Gummies':[['Calcium',100,'mg','supports bones and teeth'],['Vitamin D3',300,'IU','helps the body absorb calcium']]};
+const one=p=>p==='NutriMix'&&S.age!=='2–6 years'?[['Protein',null,'','helps build muscles'],['Vitamins and minerals',null,'','help fill diet gaps']]:NUT[p];
+function merge(list){const m={};list.forEach(n=>{const k=n[0]+(n[1]===null?'':n[2]);if(!m[k])m[k]=[...n];else if(n[1]!==null)m[k][1]+=n[1]});
+return Object.values(m).filter((n,i,a)=>n[1]!==null||!a.some(o=>o[0]===n[0]&&o[1]!==null))}
+const nuts=()=>merge(S.products.flatMap(one));
+const overlap=()=>S.products.filter(p=>one(p).some(n=>n[0]==='Vitamin D3')).length>1?'\n⚠️ More than one of these has vitamin D3. Please check with a paediatrician before giving them together.':'';
+function totals(){const days=Object.values(S.hist);if(!days.length)return bot('No days ticked yet. Tick the home widget and your totals will appear here.');
+const t=merge(days.flatMap(ps=>ps.flatMap(one)));
+bot(`Total from ${days.length} ticked day(s):\n`+t.map(n=>`${n[0]}: ${n[2][0]==='%'?'-':amt(n)}`).join('\n')+'\n\n“-” means no total is available. These are amounts served, not absorbed.')}
+function pickProducts(){bot('Select all the products your child uses, then tap Done.');S.step='product'}
+const amt=(n,k=1)=>n[1]===null?'-':`${+(n[1]*k).toFixed(1)} ${n[2]}`;
+const LINES=[(x,w)=>`☀️ Good morning! Today’s star is ${x}, which ${w}.`,(x,w)=>`🧩 Quick fact: ${x} ${w}. It’s in today’s serving.`,(x,w)=>`🎯 Today’s mini mission: serve it, then tap the widget. You’re adding ${x}, which ${w}.`,(x,w)=>`🥛 Snack-time reminder: ${x} is waiting. It ${w}.`,(x,w)=>`🦸 Ask your child to be today’s helper. Their serving has ${x}, which ${w}.`,(x,w)=>`🌈 Pair the serving with a colourful fruit today. The serving brings ${x}, which ${w}.`,(x,w)=>`📅 A new day, a fresh tick. Today’s serving includes ${x}, which ${w}.`];
+const nudge=()=>{const a=nuts(),n=a[(S.day-1)%a.length],w=n[0]==='Vitamins and minerals'?'help fill diet gaps':n[3],x=n[1]===null?n[0]:`${amt(n)}${n[2][0]==='%'?' of':''} ${n[0]}`;bot(`Day ${S.day}\n${LINES[(S.day-1)%7](x,w)}`)};
+const ask=()=>{const c=Object.keys(S.hist).filter(d=>d>=S.day-7&&d<S.day).length;bot(`Weekly check-in: you ticked ${c} of the last 7 days. How much change did you notice this week? (1 = none, 5 = a lot)`);S.step='check'};
+const askRate=()=>{S.step='rate';bot('From 1 to 5, how would you rate the change this week? (1 = none, 5 = a lot)')};
+const rest=()=>{S.step='idle'};
+const steps={
+age:[()=>['2–6 years','7–12 years'],a=>{S.age=a;S.step='product';bot('Which product are they using?')}],
+product:[()=>[...Object.keys(P).map(p=>(S.products.includes(p)?'✓ ':'')+p),'Done'],a=>{
+bot('Saved: '+S.products.join(', ')+'.'+overlap());if(S.goal){rest()}else{S.goal='set';bot('Day 1 🌱 You’re all set.\n\n📊 Tap “Total nutrition” to see what your child has received.\n➕ Tap “My products” to add or change products.\n✓ Tap “Mark taken” after today’s serving.');rest()}}],
+check:[()=>['1','2','3','4','5','Something worries me'],a=>{
+if(a.length>1){bot('Please stop the products for now and speak to a paediatrician. If there is trouble breathing, swelling of the face or lips, or your child seems very unwell, get emergency care right away (112 in India).');return rest()}
+const r=+a;S.ratings.push({d:S.day,r});
+if(r<3){bot(S.day<85?'Saved. It’s still early: Little Joys advises about 3 months of consistent use for best results, and some benefits may not be visible at all.':'Saved. You’ve reached about 3 months, so please talk to a paediatrician before reordering.');return rest()}
+if(r===3){bot('Saved. A small change is worth watching. I’ll ask again next week.');return rest()}
+S.rating=r;S.step='what';bot('Lovely! What improved most?')}],
+what:[()=>['Eating better','More active','Fewer sick days','Something else'],a=>{const n=Object.keys(P).find(p=>!S.products.includes(p));if(!n){bot('Saved. I’ll ask again next week.');return rest()}S.next=n;S.step='offer';bot(`Saved ${S.rating}/5 for “${a.toLowerCase()}”. Changes can have many causes, so keep watching.\n\nYou could also look at ${n}. Check with your paediatrician first, as some nutrients may overlap.`)}],
+offer:[()=>['Tell me about it','Not now'],a=>{if(a[0]==='T'){const p=P[S.next];bot(`${S.next} provides ${p.all||(S.age==='2–6 years'?p.kid:p.big)}. You can find it on ourlittlejoys.com or in the Little Joys app.`)}else bot('No problem. I’ll keep checking in.');rest()}],
+idle:[()=>[],()=>{}]};
+function home(){const h=$('home');if(!ready()){h.innerHTML='<div class="widget">Finish setup in Chat to turn on your widget.</div>';return}
+const on=!!S.hist[S.day],anim=flipNow;flipNow=false;
+const top=`<div class="top"><span>Joy Meter</span><span>Day ${S.day}</span></div>`;
+h.innerHTML=`<div class="flip"><div id="card" class="card${on&&!anim?' on':''}">
+<div class="widget" aria-hidden="${on}">${top}${on?'<p>🔒 Nutrition locked in</p>':`${S.reminded===S.day?'<p class="late">⏰ 10 PM reminder: today’s intake isn’t ticked yet.</p>':''}<button id="tog">Tap when taken</button><p>${S.products.length} product(s) waiting.</p>`}</div>
+<div class="widget back" aria-hidden="${!on}">${top}${on?'<p>🔒 Nutrition locked in</p>'+merge(S.hist[S.day].flatMap(one)).map(n=>`<div class="row"><span>${n[0]}</span><b>${amt(n)}</b></div>`).join('')+(overlap()?'<p class="late">⚠️ Vitamin D3 overlap: ask your paediatrician.</p>':''):''}</div></div></div>`+ABOUT;
+if(anim)setTimeout(()=>$('card').className='card on',30);
+if(!on)$('tog').onclick=()=>{S.hist[S.day]=[...S.products];flipNow=true;draw()}}
+function remind(){if(!ready()||S.hist[S.day]||S.reminded===S.day)return false;S.reminded=S.day;bot(`⏰ 10:00 PM reminder (day ${S.day}): you haven’t ticked today’s intake. If your child has had it, tap the home widget. If not, don’t give a double serving tomorrow.`);return true}
+const dateNo=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+function clock(){const t=dateNo();let changed=false;if(S.date&&t>S.date){S.day+=t-S.date;if(ready()){rest();nudge()}changed=true}if(S.date!==t){S.date=t;changed=true}
+if(new Date().getHours()>=22&&remind())changed=true;if(changed)draw()}
+function draw(){const done=!!S.hist[S.day];$('tk').disabled=done;$('tk').textContent=done?'🔒 Taken today':'✓ Mark taken';home();const c=tab==='chat';$('home').hidden=c;$('chat').hidden=!c;$('opts').hidden=!c;$('bar').hidden=!c||!ready();$('tc').setAttribute('aria-pressed',c);$('th').setAttribute('aria-pressed',!c);
+$('chat').textContent='';S.log.forEach(([me,t])=>{const d=document.createElement('div');d.className=me?'m me':'m';d.textContent=t;$('chat').append(d)});
+$('opts').textContent='';steps[S.step][0]().forEach(o=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{if(S.step==='product'){const p=o.replace('✓ ','');if(o!=='Done'){S.products=S.products.includes(p)?S.products.filter(x=>x!==p):[...S.products,p];return draw()}if(!S.products.length)return;o=S.products.join(', ')}S.log.push([1,o]);steps[S.step][1](o);draw()};$('opts').append(b)});
+$('chat').scrollTop=$('chat').scrollHeight;
+try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const ready=()=>!!S.goal&&S.step!=='product';
+$('nd').onclick=()=>{if(!ready())return;remind();S.day++;nudge();if((S.day-1)%7===0)ask();else rest();draw()};
+$('pm').onclick=()=>{if(remind())draw()};
+$('nw').onclick=()=>{if(!ready())return;remind();S.day+=7-(S.day-1)%7;tab='chat';ask();draw()};
+$('tk').onclick=()=>{if(S.hist[S.day])bot('🔒 Today’s nutrition is already locked in.');else{S.hist[S.day]=[...S.products];bot('🔒 Nutrition locked in for day '+S.day+'.')}draw()};
+$('tot').onclick=()=>{S.log.push([1,'Show total nutrition']);totals();draw()};
+$('mp').onclick=()=>{pickProducts();draw()};
+$('th').onclick=()=>{tab='home';draw()};$('tc').onclick=()=>{tab='chat';draw()};
+let armed=false;
+$('rs').onclick=()=>{if(!armed){armed=true;$('rs').textContent='Tap again to erase';return}armed=false;$('rs').textContent='Start over';fresh();draw()};
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!steps[S.step])fresh();draw();clock();setInterval(clock,30000);
+</script></body></html>
